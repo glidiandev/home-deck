@@ -2055,7 +2055,7 @@
     if (inputLink) { stop(); return endLink(); }
     if (launchEl.classList.contains('on')) return;
     if (k === 'Enter' && swallowOk) { stop(); return; }
-    if (moving) {
+    if (moving && !popups.length) {
       stop();
       if (e.repeat && k === 'Enter') return;
       if (k === 'ArrowLeft' || k === 'ArrowRight') slideTo([...moving.box.children].indexOf(moving.el) + (k === 'ArrowLeft' ? -1 : 1));
@@ -2099,7 +2099,8 @@
     }
     if (layer === 'extras') {
       const items = [...exList.querySelectorAll('[data-f]')], i = items.indexOf(cur);
-      if (k === 'ArrowUp' || k === 'ArrowDown') { stop(); cur = null; TV.focus(items[(i + (k === 'ArrowUp' ? -1 : 1) + items.length) % items.length]); }
+      if (k === 'ArrowUp' || k === 'ArrowDown') { stop(); const next = items[(i + (k === 'ArrowUp' ? -1 : 1) + items.length) % items.length];
+        if (next) { if (next !== cur) TV.focus(next); cur = next; } }
       else if ((k === 'ArrowLeft' || k === 'ArrowRight') && items[i]) { stop(); exStep(items[i].dataset.ex, k === 'ArrowLeft' ? -1 : 1); }
       else if (back) { stop(); closeExtras(); }
       else if (k === 'Enter' && e.repeat) stop();
@@ -2165,8 +2166,8 @@
   stage.addEventListener('click', e => {
     if (booting) { e.stopImmediatePropagation(); finishBoot(); }
     else if (inputLink) { e.stopImmediatePropagation(); endLink(); }
-    else if (isOpen('opts') && !e.target.closest('.opts')) { e.stopImmediatePropagation(); closeOpts(); }
-    else if (isOpen('jump') && !e.target.closest('.jump')) { e.stopImmediatePropagation(); closeJump(); }
+    else if (topPopup()?.id === 'opts' && !e.target.closest('.opts')) { e.stopImmediatePropagation(); closeOpts(); }
+    else if (topPopup()?.id === 'jump' && !e.target.closest('.jump')) { e.stopImmediatePropagation(); closeJump(); }
   }, true);
   // a port tile's OK goes through tv.js as a click; tv.js only launches data-app tiles, so ports are handled in tv:select above
 
