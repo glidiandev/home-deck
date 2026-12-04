@@ -1482,20 +1482,13 @@
     if (id === 'pin') {
       if (favs.includes(app)) { favs[favs.indexOf(app)] = null; toast('job', 'Favorites', `${name} unpinned`, 'Its spot stays free until you pin something.'); }
       else { favs[favs.indexOf(null)] = app; toast('job', 'Favorites', `${name} pinned`, 'It took the free spot.'); }
+      closeOpts(); saveFavs(); renderFavs(); if (!isOpen('call')) landOn(app); return;
     }
     if (id === 'move') { const el = beforeOpts; closeOpts(); return startMove(cur && cur.dataset.app === el?.dataset.app ? cur : el); }
     if (id === 'aname') return openKbd(`${name} // new name`, name, t => renameApp(app, t));
     if (id === 'aorig') return renameApp(app, null);
     if (id === 'hide') return hideApp(app);
     if (id === 'del') { if (NATIVE) NATIVE.uninstall(APPS[app].pkg); else toast('warn', 'Uninstall', `${name} stays`, 'This is a preview, so nothing is removed.'); }
-    if (id === 'pin' || id === 'move') {
-      saveFavs(); renderFavs();
-      const o = popups.splice(popups.map(l => l.id).lastIndexOf('opts'), 1)[0]; LAYERS.opts.onClose();
-      o.saved.forEach(el => el.isConnected && el.setAttribute('data-f', ''));
-      arm();
-      cur = null; TV.focus(stage.querySelector(`.section:not(.is-off) [data-app="${app}"]`) || $('fav').querySelector('[data-f]'));
-      return;
-    }
     closeOpts();
     if (id === 'info') openInfo({ app });
   }

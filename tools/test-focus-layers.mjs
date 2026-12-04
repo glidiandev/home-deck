@@ -362,6 +362,33 @@ try {
   await run(resetH3); await sleep(300);
   await closed('pending-call-disconnect');
 
+  // ---- pin while a call is pending: closeOpts flushes the prompt, then landOn the app tile -------------------
+  // Switch to Apps first so openOptsOnTile lands on an app whose tile stays visible after Pin
+  // (unpinning a Home favorite removes that tile from the visible section).
+  await run(resetH3); await sleep(100);
+  await run(`TV.focus(document.querySelector('[data-tab="1"]'))`);
+  await sleep(300);
+  await openOptsOnTile();
+  const pinPendApp = await run(`optsFor?.app ?? null`);
+  const pinPendWasPinned = await run(`optsFor?.app != null && favs.includes(optsFor.app)`);
+  await run(connectH3); await sleep(300);
+  const pp1 = await run(`({ call: isOpen('call'), opts: isOpen('opts'), stack: popups.map(l => l.id).join(',') || '-' })`);
+  await run(`(() => { const items = [...oList.querySelectorAll('[data-opt]')]; const i = items.findIndex(e => e.dataset.opt === 'pin');
+    if (i >= 0) { cur = null; TV.focus(items[i]); } return i; })()`);
+  await sleep(150);
+  await key('Enter'); await sleep(400);
+  const pp2 = await run(`({ call: isOpen('call'), port: callPort?.id, stack: popups.map(l => l.id).join(',') || '-' })`);
+  report('pin-with-pending-call', pp1.call === false && pp1.opts === true && !pinPendWasPinned && pp2.call === true && pp2.port === 'h3' && pp2.stack === 'call' && pinPendApp != null,
+    `during opts: call=${pp1.call} opts=${pp1.opts} stack=${pp1.stack} app=${pinPendApp} wasPinned=${pinPendWasPinned} | after pin: call=${pp2.call} port=${pp2.port} stack=${pp2.stack}`);
+  await run(`if (isOpen('call')) endCall(false)`); await sleep(350);
+  const pp3 = await run(`({ stack: popups.map(l => l.id).join(',') || '-', app: cur?.dataset.app ?? null })`);
+  report('pin-with-pending-call:focus', pp3.stack === '-' && String(pp3.app) === String(pinPendApp),
+    `after endCall: stack=${pp3.stack} app=${pp3.app} want=${pinPendApp}`);
+  await run(resetH3); await sleep(300);
+  await run(`TV.focus(document.querySelector('[data-tab="0"]'))`);
+  await sleep(300);
+  await closed('pin-with-pending-call');
+
   // ---- call during move mode (move mode takes every key first, in the key handler's move branch): characterization, XFAIL ---------------
   await openOptsOnTile();
   await run(`(() => { const r = [...oList.querySelectorAll('[data-opt]')].find(e => e.dataset.opt === 'move'); cur = null; TV.focus(r); })()`);
