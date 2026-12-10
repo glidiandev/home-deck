@@ -2012,7 +2012,9 @@
   function sleep() {
     if (sleeping || isOpen('setup')) return;
     if (moving) endMove(false);
+    const held = pendingCall; pendingCall = null;   // closing the last pop-up would show a remembered call, and closeAll would shut it at once
     closeAll();   // every pop-up on the stack, top first (the keyboard before the one under it), without saving
+    pendingCall = held;   // wake() shows it
     endLink();
     document.querySelectorAll('.hd-toast').forEach(t => t.remove());
     sleeping = true; spot(); standby.classList.add('on');

@@ -362,6 +362,21 @@ try {
   await run(resetH3); await sleep(300);
   await closed('pending-call-disconnect');
 
+  // ---- a connect during a pop-up, then sleep: sleep's closeAll must not show and shut the call; wake shows it ----
+  await run(resetH3); await sleep(100);
+  await run(`TV.focus([...document.querySelectorAll('.section:not(.is-off) [data-app]')].find(e => e.offsetParent))`);
+  await sleep(150);
+  await run(`openJump()`); await sleep(350);
+  await run(connectH3); await sleep(300);
+  await run(`sleep()`); await sleep(350);
+  const ps1 = await run(`({ call: isOpen('call'), pending: pendingCall?.id ?? null, sleeping, stack: popups.map(l => l.id).join(',') || '-' })`);
+  await run(`wake()`); await sleep(350);
+  const ps2 = await run(`({ call: isOpen('call'), port: callPort?.id, stack: popups.map(l => l.id).join(',') || '-' })`);
+  report('pending-call-then-sleep', ps1.call === false && ps1.pending === 'h3' && ps1.sleeping === true && ps1.stack === '-' && ps2.call === true && ps2.port === 'h3',
+    `asleep: call=${ps1.call} pending=${ps1.pending} stack=${ps1.stack} | after wake: call=${ps2.call} port=${ps2.port} stack=${ps2.stack}`);
+  await run(resetH3); await sleep(300);
+  await closed('pending-call-then-sleep');
+
   // ---- pin while a call is pending: closeOpts flushes the prompt, then landOn the app tile -------------------
   // Switch to Apps first so openOptsOnTile lands on an app whose tile stays visible after Pin
   // (unpinning a Home favorite removes that tile from the visible section).
