@@ -641,6 +641,13 @@ try {
   report('dbl-back:popup', dp.sleeping === false && dp.open === 0, `sleeping=${dp.sleeping} open=${dp.open}`);
   await closed('dbl-back:popup');
 
+  // a pop-up that opens on its own between two Backs: the Back that closes it disarms, so the next Back only arms
+  await reset();
+  await key('Escape'); await run(`openJump()`); await key('Escape'); await key('Escape'); await sleep(200);
+  const dpb = await run(`(() => ({ sleeping, open: popups.length }))()`);
+  report('dbl-back:popup-between', dpb.sleeping === false && dpb.open === 0, `sleeping=${dpb.sleeping} open=${dpb.open}`);
+  await closed('dbl-back:popup-between');
+
   await reset();
   await key('Escape'); await key('ArrowDown'); await key('Escape'); await sleep(150);
   const dok = await run(AWAY);
