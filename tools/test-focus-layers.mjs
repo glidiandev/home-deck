@@ -590,6 +590,79 @@ try {
   await run(`closeKbd(false)`); await sleep(300);
   await closed('ghost-kbd-kept');
 
+  // ---- quick double Back on Home starts the away screen (A) ---------------------------------
+  const AWAY = `(() => ({ sleeping, on: $('standby').classList.contains('on'), sec, tab: cur?.dataset.tab ?? null, jump: isOpen('jump'), sss: window.__sss || 0, toasts: document.querySelectorAll('.hd-toast').length }))()`;
+  const TILE = `TV.focus([...document.querySelectorAll('.section:not(.is-off) [data-app]')].find(e => e.offsetParent))`;
+  const dbl = async () => { await key('Escape'); await sleep(60); await key('Escape'); };
+  const reset = async () => { await run(`sleeping && wake()`); await run(`bkAt = 0`); await run(TILE); await sleep(150); };
+
+  await reset();
+  await dbl(); await sleep(250);
+  const dt = await run(AWAY);
+  report('dbl-back:tile', dt.sleeping === true && dt.on === true, `sleeping=${dt.sleeping} on=${dt.on}`);
+  await reset();
+  await closed('dbl-back:tile');
+
+  await reset();
+  await run(`TV.focus(document.querySelector('[data-tab="0"]'))`); await sleep(150);
+  await dbl(); await sleep(250);
+  const dtab = await run(AWAY);
+  report('dbl-back:tab', dtab.sleeping === true && dtab.on === true, `sleeping=${dtab.sleeping} on=${dtab.on}`);
+  await reset();
+  await closed('dbl-back:tab');
+
+  await reset();
+  await key('Escape'); await sleep(150);
+  const ds = await run(`(() => ({ sleeping, climbed: cur?.dataset.tab === '0' || (lines(0)[0] || []).includes(cur) }))()`);
+  report('dbl-back:single', ds.sleeping === false && ds.climbed === true, `sleeping=${ds.sleeping} climbed=${ds.climbed}`);
+  await closed('dbl-back:single');
+
+  await reset();
+  await key('Escape'); await sleep(600); await key('Escape'); await sleep(150);
+  const dslow = await run(AWAY);
+  report('dbl-back:slow', dslow.sleeping === false && dslow.tab === '0', `sleeping=${dslow.sleeping} tab=${dslow.tab}`);
+  await closed('dbl-back:slow');
+
+  for (const n of [1, 2]) {
+    await reset();
+    await run(`TV.focus(document.querySelector('[data-tab="0"]'))`); await sleep(150);
+    for (let i = 0; i < n; i++) { await key('ArrowRight'); await sleep(200); }
+    const pre = await run(`sec`);
+    await dbl(); await sleep(200);
+    const dot = await run(AWAY);
+    report(`dbl-back:other-tab:${n}`, dot.sleeping === false && dot.sec === 0 && dot.tab === '0', `preSec=${pre} sleeping=${dot.sleeping} tab=${dot.tab}`);
+    await closed(`dbl-back:other-tab:${n}`);
+  }
+
+  await reset();
+  await key('j'); await sleep(350);
+  await dbl(); await sleep(200);
+  const dp = await run(`(() => ({ sleeping, open: popups.length }))()`);
+  report('dbl-back:popup', dp.sleeping === false && dp.open === 0, `sleeping=${dp.sleeping} open=${dp.open}`);
+  await closed('dbl-back:popup');
+
+  // a pop-up that opens on its own between two Backs: the Back that closes it disarms, so the next Back only arms
+  await reset();
+  await key('Escape'); await run(`openJump()`); await key('Escape'); await key('Escape'); await sleep(200);
+  const dpb = await run(`(() => ({ sleeping, open: popups.length }))()`);
+  report('dbl-back:popup-between', dpb.sleeping === false && dpb.open === 0, `sleeping=${dpb.sleeping} open=${dpb.open}`);
+  await closed('dbl-back:popup-between');
+
+  await reset();
+  await key('Escape'); await key('ArrowDown'); await key('Escape'); await sleep(150);
+  const dok = await run(AWAY);
+  report('dbl-back:other-key', dok.sleeping === false, `sleeping=${dok.sleeping}`);
+  await closed('dbl-back:other-key');
+
+  await reset();
+  await key('Escape', 600); await sleep(250);
+  const dh = await run(AWAY);
+  await run(`closeJump()`); await sleep(300);
+  await key('Escape'); await sleep(150);
+  const dh2 = await run(AWAY);
+  report('dbl-back:hold', dh.jump === true && dh.sleeping === false && dh2.sleeping === false, `jump=${dh.jump} holdSleep=${dh.sleeping} afterSleep=${dh2.sleeping}`);
+  await closed('dbl-back:hold');
+
   code = fail === 0 ? 0 : 1;
   console.log(`SUMMARY pass=${pass} fail=${fail} xfail=${xfail} xpass=${xpass} total=${pass + fail + xfail + xpass}`);
 } catch (e) {
