@@ -594,7 +594,7 @@ try {
   const AWAY = `(() => ({ sleeping, on: $('standby').classList.contains('on'), sec, tab: cur?.dataset.tab ?? null, jump: isOpen('jump'), sss: window.__sss || 0, toasts: document.querySelectorAll('.hd-toast').length }))()`;
   const TILE = `TV.focus([...document.querySelectorAll('.section:not(.is-off) [data-app]')].find(e => e.offsetParent))`;
   const dbl = async () => { await key('Escape'); await sleep(60); await key('Escape'); };
-  const reset = async () => { await run(`sleeping && wake()`); await run(TILE); await sleep(150); };
+  const reset = async () => { await run(`sleeping && wake()`); await run(`bkAt = 0`); await run(TILE); await sleep(150); };
 
   await reset();
   await dbl(); await sleep(250);
