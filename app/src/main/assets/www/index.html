@@ -2023,7 +2023,7 @@
   }
   let away = null;
   const endRain = () => { if (away) { away.stop(); away = null; } sbPos.hidden = false; };
-  function wake() { sleeping = false; clearInterval(driftTimer); endRain(); standby.classList.remove('on'); showHints(); }
+  function wake() { sleeping = false; bkAt = 0; clearInterval(driftTimer); endRain(); standby.classList.remove('on'); showHints(); }
   const poke = () => { clearTimeout(idleTimer); idleTimer = setTimeout(sleep, IDLE); };
   poke();
 
@@ -2045,11 +2045,13 @@
      a keyboard also gets a few shortcuts (Q / E sections, J Jump To, L Lite, S standby, A input demo).
      ===================================================================== */
   let holdTimer = null, held = false, escTimer = null, swallowOk = false;
+  let bkAt = 0;   // last short Back released on Home; a second within 450 ms starts the away screen
   addEventListener('keydown', e => {
     poke();
     const stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     const back = k === 'Escape' || k === 'Backspace';
+    if (!back) bkAt = 0;   // any other key disarms the double Back
     if (booting) { stop(); return finishBoot(); }
     if (sleeping) { stop(); return wake(); }
     if (inputLink) { stop(); return endLink(); }
@@ -2147,7 +2149,14 @@
       if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; if (!held && cur && (cur.dataset.app != null || cur.dataset.port)) cur.click(); }
       held = false;
     }
-    if ((e.key === 'Escape' || e.key === 'Backspace') && escTimer) { clearTimeout(escTimer); escTimer = null; backUp(); }
+    if (e.key === 'Escape' || e.key === 'Backspace') {
+      if (!escTimer) { bkAt = 0; return; }   // held into Jump To, or the press was taken by a pop-up / move / wake
+      clearTimeout(escTimer); escTimer = null;
+      const atHome = sec === 0 && !topPopup() && !moving, now = performance.now();
+      if (atHome && bkAt && now - bkAt < 450) { bkAt = 0; return sleep(); }
+      bkAt = atHome ? now : 0;
+      backUp();
+    }
   }, true);
   // a short Back climbs toward the top: from deep in a section to its first line, from there to the section's tab,
   // and from another section's tab to Home
