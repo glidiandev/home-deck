@@ -1,0 +1,9 @@
+Notices for Home Deck
+=====================
+
+The code here is under the MIT License (see LICENSE). A few things are not:
+
+The fonts in app/src/main/assets/www/kit/fonts are under the SIL Open Font
+License 1.1; each one's license is beside it. The app tiles in
+app/src/main/assets/www/icons are fan art of other companies' logos: those
+names and logos belong to their owners and are not covered by the MIT License.
