@@ -72,6 +72,7 @@ Install or remove an app and Home Deck updates itself.
 | OK | Open |
 | Hold OK | Options: open, pin to favorites, move, rename, hide, info, uninstall (on inputs: switch, name, audio out) |
 | Back | Climb back up: to the first row, then the section's tab, then Home |
+| Back twice, quickly, on Home | Start the away screen |
 | Hold Back | Jump To |
 | Play/pause | Play or pause whatever's in the music bar |
 
@@ -349,7 +350,9 @@ Don't want the tile art? It's in `app/src/main/assets/www/icons/`. Delete an app
   [cleanyourtv](https://github.com/Gathin23/cleanyourtv) by Gathin. To clear the rest of a TV's preinstalled clutter,
   see cleanyourtv.
 - Fixes in v0.2 by [dineshalphaque](https://github.com/dineshalphaque): recovering from a crashed web view, the
-  focus glow and fading on Favorites, fewer reloads when apps update, and the Apps tab scrolling to long groups.
+  focus glow and fading on Favorites, fewer reloads when apps update, and the Apps tab scrolling to long groups. In
+  v0.3 and v0.3.1: one way of handling every pop-up, with tests, Back twice for the away screen, and an HDMI prompt
+  that waits its turn.
 - Fonts, all under the SIL Open Font License: [Michroma](https://fonts.google.com/specimen/Michroma),
   [Rajdhani](https://fonts.google.com/specimen/Rajdhani), [Saira](https://fonts.google.com/specimen/Saira) and
   [Share Tech Mono](https://fonts.google.com/specimen/Share+Tech+Mono).
