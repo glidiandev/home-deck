@@ -361,7 +361,7 @@ affiliated with or endorsed by any of them.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The fonts and the app tiles have their own terms: see [NOTICE](NOTICE).
 
 ---
 
